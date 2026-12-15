@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10231d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- preload copertina: se il file NON e' .jpg, cambia l'estensione qui sotto -->
+<link rel="preload" as="image" href="images/copertina-natale.jpg" fetchpriority="high">
 <title>Quiz AG+AG</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Caveat:wght@600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10231d;--bg-2:#183329;--cream:#f6ecd6;--berry:#b3202e;--gold:#e0b04c;--ok:#4f9d62;--bad:#e2685f;--line:rgba(246,236,214,.22);--fd:"Fraunces",Georgia,serif;--fb:"Figtree",system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow-x:clip}
-body{background:radial-gradient(120% 70% at 50% 0,var(--bg-2),var(--bg) 70%) fixed var(--bg);color:var(--cream);font:400 1.0625rem/1.45 var(--fb);-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--cream);font:400 1.0625rem/1.45 var(--fb);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% 0,var(--bg-2),var(--bg) 70%) var(--bg)}
 #app{height:100%;max-width:30rem;margin:auto;display:flex;flex-direction:column;padding:max(1rem,env(safe-area-inset-top)) 1.25rem max(1rem,env(safe-area-inset-bottom))}
 #snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #snow{z-index:1}
-#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;contain:strict}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:2}
 .screen[hidden]{display:none}
 h1,h2{font-family:var(--fd);font-weight:800;line-height:1.05;text-align:center;text-wrap:balance}
@@ -99,7 +104,7 @@ dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem
 .biglietto.typing .t::after{content:"♥";color:var(--berry);margin-left:.15rem;animation:twinkle .5s infinite alternate}
 #b-home{opacity:0;pointer-events:none;transition:opacity 1s}
 #b-home.show{opacity:1;pointer-events:auto}
-.fh{position:absolute;bottom:-3rem;color:var(--c);opacity:0;animation:rise var(--d) linear forwards;text-shadow:0 0 .8rem var(--c)}
+.fh{will-change:transform,opacity;position:absolute;bottom:-3rem;color:var(--c);opacity:0;animation:rise var(--d) linear forwards;text-shadow:0 0 .8rem var(--c)}
 
 /* cornice dell'ultima domanda */
 .cal{height:34dvh;display:flex;flex-direction:column;background:#fff8ea;overflow:hidden}
@@ -156,7 +161,7 @@ dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem
 <section id="s-home" class="screen">
   <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="bauble">
-    <div class="ring"><img id="cover" alt="La mia ragazza con il cappello di Natale"></div>
+    <div class="ring"><img id="cover" fetchpriority="high" alt="La mia ragazza con il cappello di Natale"></div>
     <i class="spark" style="left:-2rem;top:15%" aria-hidden="true">✦</i>
     <i class="spark" style="right:-1.8rem;top:5%;animation-delay:.6s" aria-hidden="true">✦</i>
     <i class="spark" style="left:-1.2rem;bottom:8%;animation-delay:1s" aria-hidden="true">❄</i>
@@ -255,19 +260,46 @@ const TOTAL = quizItems.length;
 let memDone = false, i = 0, locked = false, timer = 0;
 
 /* Carica images/nome provando le varie estensioni */
-function setImg(img, name, fail) {
-  const urls = [];
-  ["jpg","jpeg","JPG","JPEG","png","HEIC","heic"].forEach(ext =>
+const okUrl = {};                 // nome foto -> url che ha gia' funzionato (niente 404 ripetuti)
+let extOk = "jpg";                // ultima estensione riuscita: viene provata per prima
+const EXTS = ["jpg","jpeg","JPG","JPEG","png","HEIC","heic"];
+function setImg(img, name, fail, low) {
+  img.decoding = "async";
+  if (low) img.fetchPriority = "low";
+  const urls = okUrl[name] ? [okUrl[name]] : [];
+  [extOk, ...EXTS].forEach(ext =>
     ["NFC","NFD"].forEach(f => {
       const u = "images/" + encodeURIComponent(name.normalize(f)) + "." + ext;
       if (!urls.includes(u)) urls.push(u);
     }));
   let k = 0;
+  img.onload = () => {
+    okUrl[name] = img.src;
+    const m = img.src.match(/\.([A-Za-z]+)$/);
+    if (m) extOk = m[1];
+  };
   img.onerror = () => {
     if (++k < urls.length) img.src = urls[k];
     else { img.onerror = null; fail ? fail() : img.alt = "Foto mancante: " + name; }
   };
   img.src = urls[0];
+}
+/* scarica in anticipo (a bassa priorita') le foto che serviranno tra poco */
+const keep = [], pre = new Set();
+const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 300)))(fn);
+function precarica(name) {
+  if (!name || pre.has(name)) return;
+  pre.add(name);
+  const img = new Image();
+  keep.push(img);
+  setImg(img, name, () => {}, true);
+}
+let finaleCaricato = false;
+function caricaFinale() {
+  if (finaleCaricato) return;
+  finaleCaricato = true;
+  setImg($("#end-lei"), 'pelato-barba');
+  setImg($("#end-lui"), 'io');
 }
 function photo(box, name) {
   const img = new Image();
@@ -280,6 +312,7 @@ function show(name) {
   ["home","quiz","bonus","time","end","gal"].forEach(s => $("#s-" + s).hidden = s !== name);
   if (name !== "end") stopFinale();
   if (name !== "time") stopTempo();
+  if (name === "gal") buildGalleria();
   if (name === "home") $("#b-gallery").hidden = !(memDone || document.cookie.includes("christmas_quiz_completed=1"));
 }
 
@@ -301,6 +334,10 @@ function render() {
     return li;
   }));
   $("#s-quiz").scrollTop = 0;
+  precarica(quizItems[i + 1]?.foto);
+  precarica(quizItems[i + 2]?.foto);
+  if (i >= BONUS_DOPO - 2) precarica(BONUS);
+  if (i >= TOTAL - 3) caricaFinale();
 }
 
 function answer(b, k) {
@@ -328,6 +365,7 @@ function next() {
 function fine() {
   memDone = true;
   document.cookie = "christmas_quiz_completed=1; Path=/; SameSite=Lax";
+  caricaFinale();
   show("end");
   finale();
 }
@@ -473,15 +511,20 @@ function tempo() {
   later(() => { $("#outro").classList.add("in"); $("#b-time").classList.add("show"); heartRain(10, 600); }, 9800);
 }
 
-/* galleria */
-quizItems.filter(q => q.foto).map(q => q.foto).forEach((name, k) => {
-  const b = document.createElement("button"), img = new Image();
-  b.type = "button"; b.setAttribute("aria-label", `Ingrandisci immagine ${k + 1}`);
-  img.alt = ""; setImg(img, name);
-  b.append(img);
-  b.onclick = () => { $("#lb-img").src = img.src; $("#lb").showModal(); };
-  $("#grid").append(b);
-});
+/* galleria: costruita solo la prima volta che si apre */
+let galleriaPronta = false;
+function buildGalleria() {
+  if (galleriaPronta) return;
+  galleriaPronta = true;
+  quizItems.filter(q => q.foto).map(q => q.foto).forEach((name, k) => {
+    const b = document.createElement("button"), img = new Image();
+    b.type = "button"; b.setAttribute("aria-label", `Ingrandisci immagine ${k + 1}`);
+    img.alt = ""; img.loading = "lazy"; setImg(img, name);
+    b.append(img);
+    b.onclick = () => { $("#lb-img").src = img.src; $("#lb").showModal(); };
+    $("#grid").append(b);
+  });
+}
 
 function barra() {
   const g = $("#scroll"), t = $("#thumb");
@@ -512,25 +555,27 @@ function burst(x, y, n) {
 }
 function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000); last = t;
-  ctx.clearRect(0, 0, cv.width, cv.height);
   sctx.clearRect(0, 0, sv.width, sv.height);
   sctx.fillStyle = "rgba(246,236,214,.6)";
   flakes.forEach(f => {
     f.y = f.y > cv.height ? -5 : f.y + f.v * dt;
     sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 7); sctx.fill();
   });
-  bits = bits.filter(b => (b.life -= dt) > 0);
-  bits.forEach(b => { b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, 8, 5); });
+  if (bits.length) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    bits = bits.filter(b => (b.life -= dt) > 0);
+    bits.forEach(b => { b.vy += 620 * dt; b.x += b.vx * dt; b.y += b.vy * dt; ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, 8, 5); });
+  }
   requestAnimationFrame(loop);
 }
 addEventListener("resize", resize);
 resize();
 if (!REDUCED) requestAnimationFrame(loop);
 
+const pronta = () => idle(() => { precarica(quizItems[0].foto); precarica(quizItems[1].foto); });
+$("#cover").addEventListener("load", pronta, { once: true });
+setTimeout(pronta, 4000);     // rete di sicurezza se la copertina manca
 setImg($("#cover"), COPERTINA, () => $("#cover").outerHTML = '<div class="ph">🎅</div>');
-setImg(new Image(), BONUS);   // precarica il bonus
-setImg($("#end-lei"), 'pelato-barba');
-setImg($("#end-lui"), 'io');
 show("home");
 
 /* ===== DEBUG: RIMUOVI QUESTO BLOCCO PRIMA DI REGALARLO =====
