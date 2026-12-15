@@ -14,6 +14,7 @@ body{background:radial-gradient(120% 70% at 50% 0,var(--bg-2),var(--bg) 70%) fix
 #app{height:100%;max-width:30rem;margin:auto;display:flex;flex-direction:column;padding:max(1rem,env(safe-area-inset-top)) 1.25rem max(1rem,env(safe-area-inset-bottom))}
 #snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #snow{z-index:1}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:2}
 .screen[hidden]{display:none}
 h1,h2{font-family:var(--fd);font-weight:800;line-height:1.05;text-align:center;text-wrap:balance}
@@ -76,28 +77,79 @@ dialog[open]{display:flex;flex-direction:column;justify-content:center;align-ite
 dialog::backdrop{background:rgba(8,18,14,.93)}
 dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem}
 
-/* finale */
+/* finale romantico */
 #s-end{justify-content:flex-start;overflow-y:auto;gap:1.4rem}
 #s-end>:first-child{margin-top:auto}
 #s-end>:last-child{margin-bottom:auto;flex:none}
-.coppia{display:flex;justify-content:center;align-items:center;flex:none;padding-top:.8rem}
-.pola{width:44%;max-width:11rem;background:#fff;padding:.45rem .45rem 1.6rem;box-shadow:0 .6rem 1.4rem rgba(0,0,0,.45);transform:rotate(-7deg)}
-.pola:last-child{transform:rotate(7deg)}
+.coppia{position:relative;display:flex;justify-content:center;align-items:center;flex:none;padding-top:.8rem}
+.coppia::before{content:"";position:absolute;left:50%;top:50%;width:120%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,120,150,.55),rgba(255,120,150,0) 65%);opacity:0;transform:scale(.3)}
+.coppia.glow::before{animation:glow 3.2s ease-out forwards,breathe 3s 3.2s ease-in-out infinite alternate}
+.pola{--x:-140%;--rr:-40deg;position:relative;width:44%;max-width:11rem;background:#fff;padding:.45rem .45rem 1.6rem;box-shadow:0 .6rem 1.4rem rgba(0,0,0,.45);opacity:0;transform:translateX(var(--x)) rotate(var(--rr));transition:transform 2.2s var(--ease),opacity 1s}
+.pola:last-child{--x:140%;--rr:40deg}
+.pola.in{--x:0;--rr:-7deg;opacity:1}
+.pola:last-child.in{--rr:7deg}
 .pola img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%}
-.coppia span{z-index:1;margin:0 -.9rem;font-size:3rem;color:var(--berry);text-shadow:0 0 .1rem #fff,0 0 .6rem #fff}
-.biglietto{flex:none;background:var(--cream);color:var(--bg);padding:1.3rem 1.2rem;border-radius:.5rem;text-align:center;border:.45rem solid transparent;border-image:repeating-linear-gradient(45deg,var(--berry) 0 .7rem,var(--cream) .7rem 1.4rem) 8}
+.coppia span{z-index:1;margin:0 -.9rem;font-size:3rem;color:var(--berry);text-shadow:0 0 .1rem #fff,0 0 .6rem #fff;opacity:0;transform:scale(0)}
+.coppia span.in{opacity:1;animation:pop .8s var(--ease) both,beat 1.3s .8s ease-in-out infinite}
+.biglietto{flex:none;background:var(--cream);color:var(--bg);padding:1.3rem 1.2rem;border-radius:.5rem;text-align:center;border:.45rem solid transparent;border-image:repeating-linear-gradient(45deg,var(--berry) 0 .7rem,var(--cream) .7rem 1.4rem) 8;opacity:0;transform:translateY(2.5rem) scale(.9);transition:opacity 1.2s,transform 1.4s var(--ease)}
+.biglietto.open{opacity:1;transform:none}
 .biglietto h2{color:var(--berry);margin-bottom:.5rem}
 .biglietto p{font:600 1.55rem/1.25 "Caveat",cursive}
+.biglietto .r{visibility:hidden}
+.biglietto.typing .t::after{content:"♥";color:var(--berry);margin-left:.15rem;animation:twinkle .5s infinite alternate}
+#b-home{opacity:0;pointer-events:none;transition:opacity 1s}
+#b-home.show{opacity:1;pointer-events:auto}
+.fh{position:absolute;bottom:-3rem;color:var(--c);opacity:0;animation:rise var(--d) linear forwards;text-shadow:0 0 .8rem var(--c)}
+
+/* cornice dell'ultima domanda */
+.cal{height:34dvh;display:flex;flex-direction:column;background:#fff8ea;overflow:hidden}
+.cal em{font:800 1.15rem var(--fd);font-style:normal;color:var(--cream);background:var(--berry);padding:.6rem;letter-spacing:.2em}
+.cal b{flex:1;display:grid;place-items:center;font-size:5rem;line-height:1;color:var(--berry);animation:beat 1.3s ease-in-out infinite}
+.cal small{padding:.5rem;font:600 1.35rem "Caveat",cursive}
+.screen:not([hidden]){animation:fadein .6s}
+@keyframes fadein{from{opacity:0}}
+
+/* da quanto stiamo insieme */
+#s-time{justify-content:flex-start;overflow-y:auto;gap:1.1rem}
+#s-time>:first-child{margin-top:auto}
+#s-time>:last-child{margin-bottom:auto;flex:none}
+.hb{display:block;text-align:center;font-size:3rem;line-height:1;color:var(--berry);text-shadow:0 0 1rem rgba(255,90,120,.8);animation:beat 1.3s ease-in-out infinite;flex:none}
+.tt{font-size:clamp(1.7rem,8vw,2.2rem);opacity:0;transform:translateY(1rem);transition:opacity 1s,transform 1s var(--ease)}
+.since{text-align:center;color:var(--gold);font:600 1.5rem/1 "Caveat",cursive;opacity:0;transform:translateY(1rem);transition:opacity 1s .4s,transform 1s .4s var(--ease)}
+.tt.in,.since.in{opacity:1;transform:none}
+.stats{display:grid;gap:.8rem;flex:none}
+.stat{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.2rem .8rem;padding:.9rem 1.1rem;border-radius:.4rem;background:var(--cream);color:var(--bg);box-shadow:0 .75rem 1.5rem rgba(0,0,0,.35);opacity:0;transform:translateY(2rem) rotate(var(--t)) scale(.94);transition:opacity .8s,transform 1s var(--ease)}
+.stat{--t:-1deg}
+.stat:nth-child(2){--t:1deg}
+.stat.in{opacity:1;transform:rotate(var(--t))}
+.stat::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-120%)}
+.stat.in::after{animation:shine 1.6s .5s}
+.n{font:800 clamp(2rem,10vw,2.8rem)/1 var(--fd);color:var(--berry);font-variant-numeric:tabular-nums}
+.n.tick{animation:flash .5s}
+.u{font:600 1.2rem var(--fd)}
+.stat small{grid-column:1/-1;color:rgba(16,35,29,.65)}
+.outro{text-align:center;font:600 1.6rem/1.2 "Caveat",cursive;opacity:0;transition:opacity 1.2s}
+.outro.in{opacity:1}
+#b-time{opacity:0;pointer-events:none;transition:opacity 1s}
+#b-time.show{opacity:1;pointer-events:auto}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes flash{from{color:var(--gold)}}
 
 @keyframes twinkle{from{opacity:.35}to{opacity:1}}
 @keyframes swing{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-@media (max-height:640px){.frame img{height:26dvh}.q{font-size:1.15rem}}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.8) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.35)}30%{transform:scale(1)}45%{transform:scale(1.25)}}
+@keyframes glow{to{opacity:1;transform:scale(1)}}
+@keyframes breathe{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--s),-112dvh) scale(1.2) rotate(var(--rot))}}
+@media (max-height:640px){.frame img,.cal{height:26dvh}.q{font-size:1.15rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<div id="hearts" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <main id="app">
 
@@ -108,10 +160,10 @@ dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem
     <i class="spark" style="left:-2rem;top:15%" aria-hidden="true">✦</i>
     <i class="spark" style="right:-1.8rem;top:5%;animation-delay:.6s" aria-hidden="true">✦</i>
     <i class="spark" style="left:-1.2rem;bottom:8%;animation-delay:1s" aria-hidden="true">❄</i>
-    <span class="tag">Per te ♥</span>
+    <span class="tag">Per la mia patatina ♥</span>
   </div>
-  <h1>Quiz Natale</h1>
-  <p class="lead">Dieci immagini e dieci domande, rispondi bene sennò ti picchio!!!!!</p>
+  <h1>Quiz Natalizio</h1>
+  <p class="lead">Domande e risposte, Questions and Answers, rispondi bene sennò ti picchio!!!!!</p>
   <div class="actions">
     <button class="btn" id="b-play" type="button">Gioca</button>
     <button class="btn quiet" id="b-gallery" type="button" hidden>Galleria</button>
@@ -132,11 +184,24 @@ dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem
   <div class="frame" id="bonus-frame"></div>
 </section>
 
+<section id="s-time" class="screen" hidden>
+  <i class="hb" aria-hidden="true">♥</i>
+  <h2 class="tt">Meglio che li ricontiamo..</h2>
+  <p class="since">dal 23 agosto 2023</p>
+  <div class="stats">
+    <div class="stat"><b class="n" id="n-mesi">0</b><span class="u">mesi</span><small id="x-mesi"></small></div>
+    <div class="stat"><b class="n" id="n-giorni">0</b><span class="u">giorni</span><small id="x-giorni"></small></div>
+    <div class="stat"><b class="n" id="n-sec">0</b><span class="u">secondi</span><small>e stanno aumentando proprio adesso</small></div>
+  </div>
+  <p class="outro" id="outro">e non ho nessuna intenzione di smettere di contare ❤️</p>
+  <button class="btn" id="b-time" type="button">Continua</button>
+</section>
+
 <section id="s-end" class="screen" hidden>
-  <div class="coppia"><div class="pola"><img id="end-lei" alt="Lei"></div><span aria-hidden="true">♥</span><div class="pola"><img id="end-lui" alt="Il pelato"></div></div>
-  <div class="biglietto">
+  <div class="coppia" id="coppia"><div class="pola"><img id="end-lei" alt="Lei"></div><span id="cuore" aria-hidden="true">♥</span><div class="pola"><img id="end-lui" alt="Il pelato"></div></div>
+  <div class="biglietto" id="biglietto">
     <h2>Ce l’hai fatta!</h2>
-    <p>spero tu non ne abbia sbagliate tante, scegliendo le foto mi sono accorto per la millesima volta di quanto sei perfetta e sono fortunato che ti sei innamorata di un pelato!!</p>
+    <p id="msg"></p>
   </div>
   <button class="btn" id="b-home" type="button">Torna alla home</button>
 </section>
@@ -156,6 +221,13 @@ dialog img{max-width:100%;max-height:74dvh;background:var(--cream);padding:.5rem
 /* ============ MODIFICA QUI: domande e risposte ============
    foto = nome del file nella cartella images/ (senza estensione)
    giusta = posizione della risposta corretta (0 = la prima, 1 = la seconda...) */
+const INIZIO = new Date(2023, 7, 23);   // 23 agosto 2023 (i mesi partono da 0)
+const mesiInsieme = (now = new Date()) => {
+  let m = (now.getFullYear() - INIZIO.getFullYear()) * 12 + now.getMonth() - INIZIO.getMonth();
+  if (now.getDate() < INIZIO.getDate()) m--;
+  return m;
+};
+const M = mesiInsieme();                // le risposte dell'ultima domanda si calcolano da sole
 const quizItems = [
   { foto:"età-bambina",    domanda:"Quanti anni ha questa bambina?",            risposte:["11","9","22"], giusta:2 },
   { foto:"normale",        domanda:"Ti sembra normale??!??!",         risposte:["NO","SI"], giusta:0 },
@@ -164,14 +236,17 @@ const quizItems = [
   { foto:"bologna",        domanda:"In che città stavi mangiando questo piatto locale?",              risposte:["Alicante","Lisbona","Bologna"], giusta:2 },
   { foto:"halloween",      domanda:"Chi eravamo?",                   risposte:["Un alieno ritardato e una affiliata del Ku Kux Klan(fighissima)","Una coppia normale e mentalmente sana"], giusta:0 },
   { foto:"matrix",         domanda:"Hai notato che somiglianza?", risposte:["No","😎"], giusta:1 },
+  { foto:"insieme",        domanda:"Cosa stavi facendo?", risposte:["Misurandomi il battito cardiaco","Riposandoti dopo il duro lavoro", "Facendoti i cazzi miei"], giusta:2 },
   { foto:"lisbona",        domanda:"Dove eravamo?",                    risposte:["Lisbona","Alicante","Valencia"], giusta:0 },
   { foto:"guerra",         domanda:"In che conflitto stavi combattendo?",      risposte:["Guerra di Aroostook","Guerra di Gradisca", "Guerra d'iseo"], giusta:2 },
-  { foto:"belissimissima", domanda:"Ma quanto sei bellissisimiissima?",            risposte:["Si","Noo mi si vedono i brufoli😭😭😭","Bellissisimiissima!!!!!!"], giusta:2 }
+  { foto:"belissimissima", domanda:"Ma quanto sei bellissisimiissima?",            risposte:["Si","Noo mi si vedono i brufoli😭😭😭","Bellissisimiissima!!!!!!"], giusta:2 },
+  { speciale:true, domanda:"Ultima domanda: da quanti mesi stiamo insieme?", risposte:[`${M + 2} mesi`, `${M - 3} mesi`, `${M} mesi`], giusta:2 }
 ];
 const COPERTINA = "copertina-natale";
 const BONUS = "pelata";
 const BONUS_DOPO = 5;          // compare dopo la domanda 5
 const BONUS_SECONDI = 3;
+const MESSAGGIO = "spero tu non ne abbia sbagliate tante, scegliendo le foto mi sono accorto per la millesima volta di quanto sei perfetta e di quanto sono fortunato che ti sei innamorata di un pelato(che ha sempre ragione)!!";
 /* ========================================================== */
 
 const $ = s => document.querySelector(s);
@@ -202,7 +277,9 @@ function photo(box, name) {
 }
 
 function show(name) {
-  ["home","quiz","bonus","end","gal"].forEach(s => $("#s-" + s).hidden = s !== name);
+  ["home","quiz","bonus","time","end","gal"].forEach(s => $("#s-" + s).hidden = s !== name);
+  if (name !== "end") stopFinale();
+  if (name !== "time") stopTempo();
   if (name === "home") $("#b-gallery").hidden = !(memDone || document.cookie.includes("christmas_quiz_completed=1"));
 }
 
@@ -213,7 +290,8 @@ function render() {
   $("#bar").style.transform = `scaleX(${i / TOTAL})`;
   $("#q").textContent = it.domanda;
   $("#fb").textContent = "";
-  photo($("#frame"), it.foto);
+  if (it.speciale) $("#frame").innerHTML = '<div class="cal"><em>23 · 08 · 2023</em><b>♥</b><small>il giorno in cui è cominciato tutto</small></div>';
+  else photo($("#frame"), it.foto);
   $("#answers").replaceChildren(...it.risposte.map((text, k) => {
     const li = document.createElement("li"), b = document.createElement("button"), l = document.createElement("b");
     b.type = "button"; b.className = "ans"; l.textContent = "ABCD"[k];
@@ -243,14 +321,15 @@ function answer(b, k) {
 function next() {
   i++;
   if (i === BONUS_DOPO) return bonus();
-  if (i >= TOTAL) {
-    memDone = true;
-    document.cookie = "christmas_quiz_completed=1; Path=/; SameSite=Lax";
-    show("end");
-    burst(innerWidth / 2, innerHeight * .3, 160);
-    return;
-  }
+  if (i >= TOTAL) return tempo();
   render();
+}
+
+function fine() {
+  memDone = true;
+  document.cookie = "christmas_quiz_completed=1; Path=/; SameSite=Lax";
+  show("end");
+  finale();
 }
 
 function bonus() {
@@ -267,8 +346,135 @@ function bonus() {
   $("#bonus-bar")?.animate([{ transform:"scaleX(0)" }, { transform:"scaleX(1)" }], { duration: BONUS_SECONDI * 1000, fill:"forwards" });
 }
 
+/* ===== finale romantico =====
+   1) le due foto arrivano dai lati e si avvicinano
+   2) il cuore esplode in mezzo, alone rosa + pioggia di cuori
+   3) il biglietto si apre e il messaggio viene scritto a mano
+   4) compare il pulsante */
+let fT = [], heartsInt = 0, typeInt = 0;
+const later = (fn, ms) => fT.push(setTimeout(fn, ms));
+const PINK = ["#ff7a95","#ff4d6d","#ffb3c1","#e0b04c","#f6ecd6"];
+
+function floatHeart() {
+  const h = document.createElement("i");
+  h.className = "fh"; h.textContent = Math.random() < .2 ? "❤" : "♥";
+  h.style.cssText = `left:${Math.random() * 100}%;font-size:${.9 + Math.random() * 1.8}rem;--c:${PINK[Math.random() * PINK.length | 0]};--d:${5 + Math.random() * 5}s;--s:${(Math.random() - .5) * 90}px;--rot:${(Math.random() - .5) * 60}deg`;
+  h.onanimationend = () => h.remove();
+  $("#hearts").append(h);
+}
+function heartRain(n, every) {
+  clearInterval(heartsInt);
+  for (let k = 0; k < n; k++) floatHeart();
+  heartsInt = setInterval(floatHeart, every);
+}
+
+function typeMessage(done) {
+  const p = $("#msg"), box = $("#biglietto");
+  p.innerHTML = '<span class="t"></span><span class="r"></span>';
+  const t = p.firstChild, r = p.lastChild;
+  let n = 0;
+  r.textContent = MESSAGGIO;
+  box.classList.add("typing");
+  const finish = () => {
+    clearInterval(typeInt);
+    t.textContent = MESSAGGIO; r.textContent = "";
+    box.classList.remove("typing"); box.onclick = null;
+    done();
+  };
+  box.onclick = finish;                       // tocca il biglietto per saltare la scrittura
+  typeInt = setInterval(() => {
+    n++;
+    t.textContent = MESSAGGIO.slice(0, n);
+    r.textContent = MESSAGGIO.slice(n);
+    if (n >= MESSAGGIO.length) finish();
+  }, 42);
+}
+
+function stopFinale() {
+  fT.forEach(clearTimeout); fT = [];
+  clearInterval(heartsInt); clearInterval(typeInt);
+  $("#hearts").replaceChildren();
+  $("#coppia").classList.remove("glow");
+  $("#coppia").querySelectorAll(".pola,#cuore").forEach(e => e.classList.remove("in"));
+  $("#biglietto").classList.remove("open", "typing");
+  $("#msg").textContent = "";
+  $("#b-home").classList.remove("show");
+}
+
+function finale() {
+  stopFinale();
+  const coppia = $("#coppia"), parts = coppia.querySelectorAll(".pola,#cuore");
+  if (REDUCED) {
+    parts.forEach(e => e.classList.add("in"));
+    $("#biglietto").classList.add("open");
+    $("#msg").textContent = MESSAGGIO;
+    $("#b-home").classList.add("show");
+    return;
+  }
+  void coppia.offsetWidth;                    // riavvia le transizioni
+  later(() => parts[0].classList.add("in") || parts[2].classList.add("in"), 500);
+  later(() => {
+    parts[1].classList.add("in");
+    coppia.classList.add("glow");
+    const r = parts[1].getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 160);
+    heartRain(18, 420);
+  }, 2700);
+  later(() => $("#biglietto").classList.add("open"), 3700);
+  later(() => typeMessage(() => later(() => $("#b-home").classList.add("show"), 600)), 4900);
+}
+
+/* ===== da quanto stiamo insieme ===== */
+let tickInt = 0;
+const fmt = n => n.toLocaleString("it-IT");
+const secondi = () => Math.floor((Date.now() - INIZIO) / 1000);
+
+function countUp(el, to, ms, done) {
+  if (REDUCED) { el.textContent = fmt(to); if (done) done(); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const p = Math.min(1, (t - t0) / ms);
+    el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) el._raf = requestAnimationFrame(step); else if (done) done();
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+function stopTempo() {
+  clearInterval(tickInt);
+  document.querySelectorAll("#s-time .n").forEach(n => { cancelAnimationFrame(n._raf); n.textContent = "0"; n.classList.remove("tick"); });
+  document.querySelectorAll("#s-time .in,#b-time.show").forEach(e => e.classList.remove("in", "show"));
+}
+
+function tempo() {
+  show("time");
+  stopTempo();
+  const now = new Date(), mesi = mesiInsieme(now);
+  const base = new Date(INIZIO); base.setMonth(INIZIO.getMonth() + mesi);
+  const extra = Math.floor((now - base) / 864e5);
+  const giorni = Math.floor((now - INIZIO) / 864e5);
+  $("#x-mesi").textContent = `+ ${extra} giorni`;
+  $("#x-giorni").textContent = `${Math.floor(giorni / 7)} settimane intere`;
+  const card = k => document.querySelectorAll("#s-time .stat")[k].classList.add("in");
+  later(() => { $(".tt").classList.add("in"); $(".since").classList.add("in"); }, 300);
+  later(() => { card(0); countUp($("#n-mesi"), mesi, 2000); }, 1100);
+  later(() => { card(1); countUp($("#n-giorni"), giorni, 2400); }, 3500);
+  later(() => {
+    card(2);
+    countUp($("#n-sec"), secondi(), 3000, () => {
+      burst(innerWidth / 2, innerHeight * .5, 120);
+      tickInt = setInterval(() => {
+        const n = $("#n-sec");
+        n.textContent = fmt(secondi());
+        n.classList.remove("tick"); void n.offsetWidth; n.classList.add("tick");
+      }, 1000);
+    });
+  }, 6200);
+  later(() => { $("#outro").classList.add("in"); $("#b-time").classList.add("show"); heartRain(10, 600); }, 9800);
+}
+
 /* galleria */
-quizItems.map(q => q.foto).forEach((name, k) => {
+quizItems.filter(q => q.foto).map(q => q.foto).forEach((name, k) => {
   const b = document.createElement("button"), img = new Image();
   b.type = "button"; b.setAttribute("aria-label", `Ingrandisci immagine ${k + 1}`);
   img.alt = ""; setImg(img, name);
@@ -287,6 +493,7 @@ $("#scroll").onscroll = barra;
 const osserva = new ResizeObserver(barra);
 osserva.observe($("#scroll")); osserva.observe($("#grid"));
 
+$("#b-time").onclick = fine;
 $("#b-play").onclick = () => { clearTimeout(timer); i = 0; show("quiz"); render(); };
 $("#b-gallery").onclick = () => show("gal");
 $("#b-home").onclick = $("#g-home").onclick = () => show("home");
@@ -322,9 +529,21 @@ if (!REDUCED) requestAnimationFrame(loop);
 
 setImg($("#cover"), COPERTINA, () => $("#cover").outerHTML = '<div class="ph">🎅</div>');
 setImg(new Image(), BONUS);   // precarica il bonus
-setImg($("#end-lei"), COPERTINA);
-setImg($("#end-lui"), BONUS);
+setImg($("#end-lei"), 'pelato-barba');
+setImg($("#end-lui"), 'io');
 show("home");
+
+/* ===== DEBUG: RIMUOVI QUESTO BLOCCO PRIMA DI REGALARLO =====
+   Apri la pagina con  ?go=ultima  (ultima domanda),  ?go=tempo  o  ?go=fine  (oppure ?go=bonus, ?go=galleria)
+   In console puoi anche chiamare: fine()  */
+{
+  const go = new URLSearchParams(location.search).get("go");
+  if (go === "fine") fine();
+  else if (go === "tempo") tempo();
+  else if (go === "ultima") { i = TOTAL - 1; show("quiz"); render(); }
+  else if (go === "bonus") bonus();
+  else if (go === "galleria") show("gal");
+}
 </script>
 </body>
 </html>
